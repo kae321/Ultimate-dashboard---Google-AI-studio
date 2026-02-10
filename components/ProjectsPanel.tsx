@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Folder, CheckCircle, Clock, AlertCircle, Share2, Layers, X, Calendar, Move, RotateCw, Activity, Download, Target, Repeat, Zap, ArrowRight, MousePointer2 } from 'lucide-react';
+import { Folder, CheckCircle, Clock, AlertCircle, Share2, Layers, X, Calendar, Move, RotateCw, Activity, Download, Target, Repeat, Zap, ArrowRight, MousePointer2, LayoutTemplate, Network, GitBranch } from 'lucide-react';
 
 // Types for the graph
 type NodeType = 'goal' | 'project' | 'habit';
@@ -32,16 +32,16 @@ const NODE_ICONS: Record<NodeType, React.ElementType> = {
 };
 
 const INITIAL_NODES: Node[] = [
-    { id: 'vision', x: 400, y: 150, vx: 0, vy: 0, label: 'VISION: TITAN', type: 'goal', radius: 35 },
-    { id: 'goal_fin', x: 250, y: 150, vx: 0, vy: 0, label: '$10M ARR', type: 'goal', radius: 28 },
-    { id: 'goal_bio', x: 550, y: 150, vx: 0, vy: 0, label: 'Bio-Age < 25', type: 'goal', radius: 28 },
-    { id: 'proj_alpha', x: 150, y: 250, vx: 0, vy: 0, label: 'Product V2', type: 'project', radius: 22 },
-    { id: 'proj_team', x: 350, y: 250, vx: 0, vy: 0, label: 'Core Team', type: 'project', radius: 22 },
-    { id: 'proj_sleep', x: 500, y: 250, vx: 0, vy: 0, label: 'Sleep Stack', type: 'project', radius: 22 },
-    { id: 'proj_meta', x: 650, y: 250, vx: 0, vy: 0, label: 'Metabolic', type: 'project', radius: 22 },
-    { id: 'habit_deep', x: 100, y: 350, vx: 0, vy: 0, label: 'Deep Work', type: 'habit', radius: 18 },
-    { id: 'habit_audit', x: 250, y: 350, vx: 0, vy: 0, label: 'Fin Audit', type: 'habit', radius: 18 },
-    { id: 'habit_lift', x: 600, y: 350, vx: 0, vy: 0, label: 'Heavy Lifts', type: 'habit', radius: 18 },
+    { id: 'vision', x: 400, y: 100, vx: 0, vy: 0, label: 'VISION: TITAN', type: 'goal', radius: 40 },
+    { id: 'goal_fin', x: 250, y: 150, vx: 0, vy: 0, label: '$10M ARR', type: 'goal', radius: 30 },
+    { id: 'goal_bio', x: 550, y: 150, vx: 0, vy: 0, label: 'Bio-Age < 25', type: 'goal', radius: 30 },
+    { id: 'proj_alpha', x: 150, y: 250, vx: 0, vy: 0, label: 'Product V2', type: 'project', radius: 24 },
+    { id: 'proj_team', x: 350, y: 250, vx: 0, vy: 0, label: 'Core Team', type: 'project', radius: 24 },
+    { id: 'proj_sleep', x: 500, y: 250, vx: 0, vy: 0, label: 'Sleep Stack', type: 'project', radius: 24 },
+    { id: 'proj_meta', x: 650, y: 250, vx: 0, vy: 0, label: 'Metabolic', type: 'project', radius: 24 },
+    { id: 'habit_deep', x: 100, y: 350, vx: 0, vy: 0, label: 'Deep Work', type: 'habit', radius: 20 },
+    { id: 'habit_audit', x: 250, y: 350, vx: 0, vy: 0, label: 'Fin Audit', type: 'habit', radius: 20 },
+    { id: 'habit_lift', x: 600, y: 350, vx: 0, vy: 0, label: 'Heavy Lifts', type: 'habit', radius: 20 },
 ];
 
 const INITIAL_LINKS: Link[] = [
@@ -59,27 +59,44 @@ const INITIAL_LINKS: Link[] = [
 
 // --- Sub-components ---
 
-const GraphLink = React.memo(({ sourceNode, targetNode, opacity, isHighlighted }: { sourceNode: Node, targetNode: Node, opacity: number, isHighlighted: boolean }) => {
+const GraphLink = React.memo(({ sourceNode, targetNode, opacity, isHighlighted, layoutMode }: { sourceNode: Node, targetNode: Node, opacity: number, isHighlighted: boolean, layoutMode: string }) => {
     const color = NODE_COLORS[targetNode.type];
     
+    // Calculate Path
+    let d = '';
+    if (layoutMode === 'structured') {
+        // Bezier curve for hierarchical look
+        const deltaY = targetNode.y - sourceNode.y;
+        const c1x = sourceNode.x;
+        const c1y = sourceNode.y + (Math.abs(deltaY) * 0.5);
+        const c2x = targetNode.x;
+        const c2y = targetNode.y - (Math.abs(deltaY) * 0.5);
+        d = `M ${sourceNode.x} ${sourceNode.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${targetNode.x} ${targetNode.y}`;
+    } else {
+        // Straight line for organic
+        d = `M ${sourceNode.x} ${sourceNode.y} L ${targetNode.x} ${targetNode.y}`;
+    }
+
+    const pathId = `link-path-${sourceNode.id}-${targetNode.id}`;
+
     return (
         <g>
-            {/* Base Line */}
-            <line 
-                x1={sourceNode.x} 
-                y1={sourceNode.y} 
-                x2={targetNode.x} 
-                y2={targetNode.y} 
+            <path 
+                id={pathId}
+                d={d}
                 stroke={isHighlighted ? color : '#52525b'} 
                 strokeWidth={isHighlighted ? 2 : 1}
                 strokeOpacity={opacity}
+                fill="none"
                 markerEnd={`url(#arrowHead-${isHighlighted ? targetNode.type : 'default'})`}
                 style={{ transition: 'stroke-opacity 0.3s, stroke-width 0.3s, stroke 0.3s' }}
             />
             {/* Animated Flow Particle for Highlighted Links */}
             {isHighlighted && (
-                 <circle r="2" fill={color}>
-                    <animateMotion dur="1s" repeatCount="indefinite" path={`M${sourceNode.x},${sourceNode.y} L${targetNode.x},${targetNode.y}`} />
+                 <circle r="3" fill={color}>
+                    <animateMotion dur={layoutMode === 'structured' ? "1.5s" : "1s"} repeatCount="indefinite">
+                         <mpath href={`#${pathId}`} />
+                    </animateMotion>
                  </circle>
             )}
         </g>
@@ -158,6 +175,7 @@ const DependencyGraph: React.FC = () => {
     const svgRef = useRef<SVGSVGElement>(null);
     const animationRef = useRef<number>(0);
     const [isSimulating, setIsSimulating] = useState(true);
+    const [layoutMode, setLayoutMode] = useState<'organic' | 'structured'>('structured');
     
     // Physics State in Ref for high-performance updates
     const nodesRef = useRef<Node[]>(JSON.parse(JSON.stringify(INITIAL_NODES))); 
@@ -272,11 +290,26 @@ const DependencyGraph: React.FC = () => {
                     }
                 });
 
-                // Center Pull
-                const cx = 400; 
-                const cy = 250;
-                fx += (cx - node.x) * PHYSICS.CENTER_PULL;
-                fy += (cy - node.y) * PHYSICS.CENTER_PULL;
+                // Layout Specific Forces
+                if (layoutMode === 'structured') {
+                    // Hierarchical Layers: Goals Top, Projects Middle, Habits Bottom
+                    let targetY = 250;
+                    if (node.type === 'goal') targetY = 100;
+                    else if (node.type === 'project') targetY = 250;
+                    else if (node.type === 'habit') targetY = 400;
+
+                    // Strong pull to target layer Y
+                    fy += (targetY - node.y) * 0.08;
+                    
+                    // Weak pull to center X to keep tree balanced
+                    fx += (400 - node.x) * 0.005;
+                } else {
+                    // Organic Center Pull
+                    const cx = 400; 
+                    const cy = 250;
+                    fx += (cx - node.x) * PHYSICS.CENTER_PULL;
+                    fy += (cy - node.y) * PHYSICS.CENTER_PULL;
+                }
 
                 // Apply Force
                 node.vx = (node.vx + fx) * PHYSICS.DAMPING;
@@ -315,7 +348,7 @@ const DependencyGraph: React.FC = () => {
 
         animationRef.current = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(animationRef.current);
-    }, [isSimulating, draggingId]); // Re-run effect when dragging state changes
+    }, [isSimulating, draggingId, layoutMode]);
 
     // Handlers
     const handleMouseDown = useCallback((e: React.MouseEvent, id: string) => {
@@ -341,8 +374,6 @@ const DependencyGraph: React.FC = () => {
                  if (node) {
                      node.x = x;
                      node.y = y;
-                     // Reset velocity to 0 to prevent "flinging" effect when released
-                     // but allow other nodes to be pulled by the spring forces
                      node.vx = 0;
                      node.vy = 0;
                  }
@@ -358,6 +389,22 @@ const DependencyGraph: React.FC = () => {
                     <Share2 size={14} className="text-neonCyan"/> Interdependency Graph
                 </h3>
                 <div className="flex gap-2 pointer-events-auto">
+                    {/* Layout Toggle */}
+                    <div className="flex bg-black/60 backdrop-blur rounded border border-white/10 p-0.5">
+                        <button 
+                            onClick={() => setLayoutMode('structured')}
+                            className={`flex items-center gap-1.5 text-[9px] px-2 py-1 rounded transition-all ${layoutMode === 'structured' ? 'bg-white/10 text-white' : 'text-secondary hover:text-white'}`}
+                        >
+                            <LayoutTemplate size={10} /> TREE
+                        </button>
+                        <button 
+                            onClick={() => setLayoutMode('organic')}
+                            className={`flex items-center gap-1.5 text-[9px] px-2 py-1 rounded transition-all ${layoutMode === 'organic' ? 'bg-white/10 text-white' : 'text-secondary hover:text-white'}`}
+                        >
+                            <Network size={10} /> FORCE
+                        </button>
+                    </div>
+
                     <button 
                         onClick={() => setIsSimulating(!isSimulating)}
                         className={`flex items-center gap-1.5 text-[9px] px-2 py-1 rounded border backdrop-blur transition-all ${isSimulating ? 'bg-neonGreen/10 border-neonGreen text-neonGreen' : 'bg-black/60 border-white/10 text-secondary hover:text-white'}`}
@@ -420,6 +467,7 @@ const DependencyGraph: React.FC = () => {
                                     targetNode={target} 
                                     opacity={isDimmed ? 0.05 : 0.6}
                                     isHighlighted={isHighlighted}
+                                    layoutMode={layoutMode}
                                 />
                             );
                         })}
