@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LineChart, Line, BarChart, Bar, ScatterChart, Scatter, ZAxis, Cell } from 'recharts';
-import { Globe, TrendingUp, Shield, Layers, DollarSign, PieChart, Lock, Zap, ArrowRight, ArrowUpRight, Target, Users, Anchor, BrainCircuit, Bot, Scale, History, FileText, AlertTriangle, CheckCircle, XCircle, Terminal, Gavel, Cpu } from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LineChart, Line, BarChart, Bar, ScatterChart, Scatter, ZAxis, Cell, PieChart as RechartsPieChart, Pie } from 'recharts';
+import { Globe, TrendingUp, Shield, Layers, DollarSign, PieChart, Lock, Zap, ArrowRight, ArrowUpRight, Target, Users, Anchor, BrainCircuit, Bot, Scale, History, FileText, AlertTriangle, CheckCircle, XCircle, Terminal, Gavel, Cpu, Activity, Wallet } from 'lucide-react';
 
 const StartupWarRoom: React.FC = () => {
     const [tab, setTab] = useState<'financials' | 'market' | 'capital' | 'council' | 'intel'>('financials');
@@ -610,17 +610,314 @@ const StartupWarRoom: React.FC = () => {
          </div>
     );
 
-    // Placeholder for other tabs if we want to keep them minimal or focused
     const renderMarket = () => (
-         <div className="h-full flex items-center justify-center text-secondary text-xs uppercase tracking-widest">
-            Detailed Market Research View (See Master Financials)
-         </div>
+         <div className="space-y-6 animate-in slide-in-from-right-8 duration-300 pb-12">
+            {/* Header */}
+            <div className="flex justify-between items-center border-b border-white/10 pb-4">
+                <div>
+                    <h3 className="text-lg font-bold text-white uppercase tracking-widest flex items-center gap-2">
+                        <Globe size={20} className="text-neonRed"/> Total Addressable Market
+                    </h3>
+                    <p className="text-xs text-secondary mt-1">Deep dive into market size, competition, and growth vectors.</p>
+                </div>
+                 <div className="flex bg-surfaceHighlight p-1 rounded-lg border border-white/10 h-8 items-center">
+                    <span className="px-3 text-[10px] text-secondary font-mono">SOURCE: GARTNER / PITCHBOOK API</span>
+                </div>
+            </div>
+
+            {/* TAM Visual & Trends */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                 {/* Concentric Circle Visualization */}
+                <div className="glass-card p-6 flex flex-col items-center justify-center relative overflow-hidden min-h-[300px]">
+                    <h4 className="absolute top-6 left-6 text-xs font-mono text-secondary uppercase z-10">Market Segmentation</h4>
+                    
+                    {/* Background Grid */}
+                    <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'radial-gradient(circle, #555 1px, transparent 1px)', backgroundSize: '20px 20px'}}></div>
+
+                    <div className="relative flex items-center justify-center">
+                         {/* TAM */}
+                         <div className="w-64 h-64 rounded-full border border-dashed border-white/20 flex items-center justify-center animate-pulse-slow">
+                            <div className="absolute -top-6 bg-black/50 px-2 py-1 rounded text-[10px] text-secondary border border-white/10">TAM $124.5B</div>
+                         </div>
+                         
+                         {/* SAM */}
+                         <div className="absolute w-44 h-44 rounded-full border border-neonCyan/30 bg-neonCyan/5 flex items-center justify-center shadow-[0_0_30px_rgba(41,151,255,0.1)]">
+                            <div className="absolute -top-6 bg-black/50 px-2 py-1 rounded text-[10px] text-neonCyan border border-neonCyan/20 font-bold">SAM $18.2B</div>
+                         </div>
+                         
+                         {/* SOM */}
+                         <div className="absolute w-24 h-24 rounded-full bg-neonGreen/10 border border-neonGreen flex items-center justify-center shadow-[0_0_20px_rgba(48,209,88,0.4)] backdrop-blur-sm group hover:scale-110 transition-transform cursor-pointer">
+                            <div className="text-center">
+                                <div className="text-[9px] text-neonGreen font-bold tracking-widest">SOM</div>
+                                <div className="text-sm font-bold text-white">$250M</div>
+                            </div>
+                         </div>
+                    </div>
+                    
+                    <div className="absolute bottom-4 right-4 text-[9px] text-secondary max-w-[150px] text-right">
+                        *Targeting Productivity + Health overlap sector (Bio-Productivity)
+                    </div>
+                </div>
+
+                {/* Market Growth Chart */}
+                <div className="glass-card p-6 flex flex-col">
+                    <h4 className="text-xs font-mono text-secondary uppercase mb-6">Sector Growth Forecast (CAGR)</h4>
+                     <div className="flex-1 w-full min-h-0">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <AreaChart data={[
+                                {year: '2023', val: 12}, {year: '2024', val: 15}, {year: '2025', val: 22}, {year: '2026', val: 35}, {year: '2027', val: 52}
+                            ]}>
+                                <defs>
+                                    <linearGradient id="colorMkt" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="5%" stopColor="#ff453a" stopOpacity={0.3}/>
+                                        <stop offset="95%" stopColor="#ff453a" stopOpacity={0}/>
+                                    </linearGradient>
+                                </defs>
+                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                                <XAxis dataKey="year" stroke="#52525b" fontSize={10} axisLine={false} tickLine={false} dy={10} />
+                                <YAxis stroke="#52525b" fontSize={10} axisLine={false} tickLine={false} unit="B" />
+                                <Tooltip 
+                                    contentStyle={{backgroundColor:'#1c1c1e', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'8px'}}
+                                    itemStyle={{color: '#ff453a'}}
+                                />
+                                <Area type="monotone" dataKey="val" stroke="#ff453a" strokeWidth={2} fillOpacity={1} fill="url(#colorMkt)" />
+                            </AreaChart>
+                        </ResponsiveContainer>
+                    </div>
+                    <div className="mt-4 flex justify-between items-center text-xs border-t border-white/5 pt-4">
+                        <span className="text-secondary">Compound Annual Growth Rate (5yr)</span>
+                        <span className="text-neonRed font-mono font-bold text-lg">18.5%</span>
+                    </div>
+                </div>
+            </div>
+
+            {/* Competitor Analysis */}
+            <div className="glass-card p-6 h-80 flex flex-col">
+                 <div className="flex justify-between mb-4">
+                    <h4 className="text-xs font-mono text-secondary uppercase flex items-center gap-2">
+                        <Target size={14} className="text-white"/> Competitive Landscape Matrix
+                    </h4>
+                    <div className="flex gap-4 text-[10px] text-secondary font-mono">
+                        <span className="flex items-center gap-2"><div className="w-2 h-2 bg-white rounded-full"></div> Incumbents</span>
+                        <span className="flex items-center gap-2"><div className="w-2 h-2 bg-neonCyan rounded-full shadow-[0_0_5px_#2997ff]"></div> LifeOS (Us)</span>
+                    </div>
+                 </div>
+                 <div className="flex-1 w-full min-h-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
+                            <CartesianGrid stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" />
+                            <XAxis type="number" dataKey="x" name="Innovation" unit="%" stroke="#52525b" fontSize={10} axisLine={false} tickLine={false} domain={[0, 100]} />
+                            <YAxis type="number" dataKey="y" name="Market Share" unit="%" stroke="#52525b" fontSize={10} axisLine={false} tickLine={false} domain={[0, 100]} />
+                            <ZAxis type="number" dataKey="z" range={[100, 500]} />
+                            <Tooltip cursor={{ strokeDasharray: '3 3' }} content={({active, payload}) => {
+                                if (active && payload && payload.length) {
+                                    const data = payload[0].payload;
+                                    return (
+                                        <div className="bg-surface border border-white/10 p-3 rounded shadow-xl backdrop-blur-md">
+                                            <div className="font-bold text-white mb-1 flex items-center gap-2">
+                                                <div className="w-2 h-2 rounded-full" style={{backgroundColor: data.fill}}></div>
+                                                {data.name}
+                                            </div>
+                                            <div className="text-[10px] text-secondary font-mono">Innovation Score: <span className="text-white">{data.x}%</span></div>
+                                            <div className="text-[10px] text-secondary font-mono">Market Share: <span className="text-white">{data.y}%</span></div>
+                                        </div>
+                                    );
+                                }
+                                return null;
+                            }}/>
+                            <Scatter data={COMPETITOR_DATA} fill="#8884d8">
+                                {COMPETITOR_DATA.map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={entry.fill} strokeWidth={entry.name === 'LifeOS' ? 2 : 0} stroke={entry.name === 'LifeOS' ? '#2997ff' : 'none'} />
+                                ))}
+                            </Scatter>
+                        </ScatterChart>
+                    </ResponsiveContainer>
+                 </div>
+            </div>
+
+             {/* Customer Persona Cards */}
+             <div className="grid grid-cols-3 gap-6">
+                {[
+                    { title: 'The Bio-Optimizer', role: 'Health Tech Early Adopter', pain: 'Data silos between wearables', gain: 'Unified Health Dashboard', val: '$2.5k LTV', icon: Activity },
+                    { title: 'The Serial Founder', role: 'Seed Stage CEO', pain: 'Financial obscurity & burn', gain: 'Real-time Runway Command', val: '$12k LTV', icon: TrendingUp },
+                    { title: 'The Deep Worker', role: 'Senior Engineer', pain: 'Context switching fatigue', gain: 'Flow State Environment', val: '$1.8k LTV', icon: BrainCircuit },
+                ].map((p, i) => (
+                    <div key={i} className="glass-card p-5 border-t border-white/5 hover:border-neonRed/50 transition-all group relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-white/5 to-transparent rounded-bl-full -mr-4 -mt-4 opacity-50 group-hover:opacity-100 transition-opacity"></div>
+                        
+                        <div className="flex items-center gap-3 mb-4">
+                            <div className="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center text-neonRed border border-white/5 group-hover:border-neonRed/30 transition-colors">
+                                <p.icon size={20} />
+                            </div>
+                            <div>
+                                <h4 className="text-white font-bold text-sm leading-tight">{p.title}</h4>
+                                <div className="text-[10px] text-secondary uppercase tracking-wider">{p.role}</div>
+                            </div>
+                        </div>
+                        
+                        <div className="space-y-2 mb-4">
+                            <div className="text-[10px] bg-red-500/10 text-red-400 px-2 py-1.5 rounded border border-red-500/20 leading-tight">
+                                <span className="font-bold opacity-70 mr-1">PAIN:</span> {p.pain}
+                            </div>
+                            <div className="text-[10px] bg-green-500/10 text-green-400 px-2 py-1.5 rounded border border-green-500/20 leading-tight">
+                                <span className="font-bold opacity-70 mr-1">GAIN:</span> {p.gain}
+                            </div>
+                        </div>
+                        
+                        <div className="pt-3 border-t border-white/5 flex justify-between items-center">
+                            <span className="text-[9px] text-secondary uppercase">Projected Value</span>
+                            <span className="font-mono text-neonRed font-bold text-xs">{p.val}</span>
+                        </div>
+                    </div>
+                ))}
+             </div>
+        </div>
     );
 
     const renderCapital = () => (
-         <div className="h-full flex items-center justify-center text-secondary text-xs uppercase tracking-widest">
-            Detailed Capital Stack View (See Master Financials)
-         </div>
+         <div className="space-y-6 animate-in slide-in-from-right-8 duration-300 pb-12">
+            {/* Header */}
+            <div className="flex justify-between items-center border-b border-white/10 pb-4">
+                <div>
+                    <h3 className="text-lg font-bold text-white uppercase tracking-widest flex items-center gap-2">
+                        <Wallet size={20} className="text-neonGreen"/> Capital Stack Architecture
+                    </h3>
+                    <p className="text-xs text-secondary mt-1">Liquidity tracking and runway modeling.</p>
+                </div>
+                 <div className="flex bg-surfaceHighlight p-1 rounded-lg border border-white/10 h-8 items-center">
+                    <span className="px-3 text-[10px] text-secondary font-mono">LIVE BANK FEED: MERCURY</span>
+                </div>
+            </div>
+
+            {/* Total Capital Hero */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="col-span-2 glass-card p-6 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-neonGreen/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+                    <h4 className="text-xs font-mono text-secondary uppercase mb-2">Total Available Capital</h4>
+                    <div className="text-5xl font-mono font-bold text-white tracking-tighter mb-4">$2,450,000.00</div>
+                    
+                    <div className="grid grid-cols-3 gap-4 border-t border-white/5 pt-4">
+                        <div>
+                            <div className="text-[10px] text-secondary uppercase">Monthly Burn</div>
+                            <div className="text-xl font-mono font-bold text-neonRed">$125k</div>
+                        </div>
+                        <div>
+                            <div className="text-[10px] text-secondary uppercase">Runway</div>
+                            <div className="text-xl font-mono font-bold text-neonOrange">19.6 Mo</div>
+                        </div>
+                        <div>
+                            <div className="text-[10px] text-secondary uppercase">Zero Date</div>
+                            <div className="text-xl font-mono font-bold text-white">May 2025</div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* AI Insight Card */}
+                <div className="glass-card p-6 border-l-2 border-neonCyan flex flex-col justify-between relative overflow-hidden">
+                     <div className="absolute top-0 right-0 p-4 opacity-10">
+                        <Bot size={40} className="text-neonCyan"/>
+                     </div>
+                     <div>
+                        <div className="flex items-center gap-2 mb-3">
+                            <Bot size={16} className="text-neonCyan"/>
+                            <span className="text-xs font-bold text-neonCyan uppercase tracking-widest">CFO Agent Insight</span>
+                        </div>
+                        <p className="text-xs text-secondary leading-relaxed mb-4">
+                            Based on current burn velocity ($125k/mo) and projected Q4 revenue ($45k MRR), we are over-allocated in cloud infrastructure relative to user growth.
+                        </p>
+                     </div>
+                     <div className="bg-black/40 p-3 rounded border border-white/10 mt-auto">
+                        <div className="text-[10px] font-bold text-white mb-1 uppercase flex items-center gap-2">
+                             <Zap size={10} className="text-neonGreen"/> Recommendation
+                        </div>
+                        <div className="text-[10px] text-neonGreen font-mono">Switch to Annual Reserved Instances. Savings: $42k/yr.</div>
+                     </div>
+                </div>
+            </div>
+
+            {/* Capital Distribution Chart */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-80">
+                <div className="glass-card p-6 flex flex-col">
+                    <h4 className="text-xs font-mono text-secondary uppercase mb-6 flex items-center gap-2">
+                        <PieChart size={14}/> Capital Sources
+                    </h4>
+                    <div className="flex-1 min-h-0 relative">
+                        <ResponsiveContainer width="100%" height="100%">
+                             <RechartsPieChart>
+                                <Pie
+                                    data={[
+                                        { name: 'VC (Series Seed)', value: 1200000, fill: '#2997ff' },
+                                        { name: 'Venture Debt', value: 600000, fill: '#bf5af2' },
+                                        { name: 'Revenue', value: 450000, fill: '#30d158' },
+                                        { name: 'Grants', value: 200000, fill: '#ff9f0a' },
+                                    ]}
+                                    cx="50%"
+                                    cy="50%"
+                                    innerRadius={60}
+                                    outerRadius={80}
+                                    paddingAngle={5}
+                                    dataKey="value"
+                                    stroke="none"
+                                >
+                                    {[
+                                        { name: 'VC (Series Seed)', value: 1200000, fill: '#2997ff' },
+                                        { name: 'Venture Debt', value: 600000, fill: '#bf5af2' },
+                                        { name: 'Revenue', value: 450000, fill: '#30d158' },
+                                        { name: 'Grants', value: 200000, fill: '#ff9f0a' },
+                                    ].map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={entry.fill} />
+                                    ))}
+                                </Pie>
+                                <Tooltip 
+                                    contentStyle={{backgroundColor:'#1c1c1e', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'8px', fontSize:'12px'}} 
+                                    itemStyle={{color: '#fff'}}
+                                    formatter={(value: number) => `$${(value / 1000).toFixed(0)}k`}
+                                />
+                             </RechartsPieChart>
+                        </ResponsiveContainer>
+                        {/* Legend Overlay */}
+                        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
+                            <div className="text-[10px] text-secondary uppercase">Total</div>
+                            <div className="text-sm font-bold text-white">$2.45M</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="glass-card p-6 flex flex-col">
+                    <h4 className="text-xs font-mono text-secondary uppercase mb-6 flex items-center gap-2">
+                        <TrendingUp size={14}/> Runway Forecast
+                    </h4>
+                     <div className="flex-1 w-full min-h-0">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={[
+                                { month: 'Oct', balance: 2450 },
+                                { month: 'Nov', balance: 2325 },
+                                { month: 'Dec', balance: 2200 },
+                                { month: 'Jan', balance: 2075 },
+                                { month: 'Feb', balance: 1950 },
+                                { month: 'Mar', balance: 1825 },
+                            ]}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                                <XAxis dataKey="month" stroke="#52525b" fontSize={10} axisLine={false} tickLine={false} dy={10} />
+                                <YAxis stroke="#52525b" fontSize={10} axisLine={false} tickLine={false} tickFormatter={(val) => `$${val}k`} />
+                                <Tooltip 
+                                    cursor={{fill: 'rgba(255,255,255,0.05)'}}
+                                    contentStyle={{backgroundColor:'#1c1c1e', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'8px', fontSize:'12px'}}
+                                    formatter={(value) => [`$${value}k`, 'Balance']}
+                                />
+                                <Bar dataKey="balance" fill="#2997ff" radius={[4, 4, 0, 0]} barSize={20}>
+                                    {
+                                        [0,1,2,3,4,5].map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={`rgba(41, 151, 255, ${1 - index * 0.1})`} />
+                                        ))
+                                    }
+                                </Bar>
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+            </div>
+        </div>
     );
 
     return (
